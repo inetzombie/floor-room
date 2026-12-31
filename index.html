@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b10">
+<title>Floor — every voice on its own track</title>
+<meta name="description" content="A live audio room where each speaker arrives as a separate track, so every listener sets each speaker's volume.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- LOBBY -->
+<section id="lobby" class="screen">
+  <div class="lobby-card">
+    <div class="logo">🎙️ <span>Floor</span></div>
+    <p class="tagline">Live audio rooms where every speaker arrives as <b>their own track</b>. You set each person's volume. Mute the ones who talk over everyone, keep the ones worth hearing.</p>
+    <label class="field">Your name
+      <input id="nameInput" maxlength="24" placeholder="e.g. Sam" autocomplete="nickname">
+    </label>
+    <label class="field">Room code
+      <input id="roomInput" maxlength="24" placeholder="leave empty to start a new room" autocapitalize="off" spellcheck="false">
+    </label>
+    <div class="lobby-actions">
+      <button id="createBtn" class="btn primary">Start a room (you're the host)</button>
+      <button id="joinBtn" class="btn">Join as listener</button>
+    </div>
+    <p id="lobbyMsg" class="msg"></p>
+    <details class="how">
+      <summary>How is this different from X Spaces?</summary>
+      <p>Spaces mixes every speaker into one audio stream on the server before it reaches you, so there is nothing left to turn down individually. In Floor, each speaker's microphone is sent as a separate WebRTC track, and your browser mixes them itself. Each speaker gets their own volume slider, mute, and automatic ducking when they talk over whoever has the floor.</p>
+      <p class="small">Demo limits: small rooms (about 6 speakers and a handful of listeners), peer-to-peer mesh, no accounts. Nothing is recorded.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ROOM -->
+<section id="room" class="screen hidden">
+  <header class="topbar">
+    <button id="leaveBtn" class="icon-btn" title="Leave">✕</button>
+    <div class="room-title">
+      <div class="logo small-logo">🎙️ Floor</div>
+      <div id="roomLabel" class="room-label"></div>
+    </div>
+    <button id="shareBtn" class="btn small-btn">Copy link</button>
+  </header>
+
+  <div id="statusBar" class="status">Connecting…</div>
+  <button id="enableAudioBtn" class="btn primary hidden enable-audio">🔊 Tap to enable audio</button>
+
+  <main>
+    <div class="section-head"><h2>Speakers</h2><span id="floorInfo" class="floor-info"></span></div>
+    <div id="speakers" class="grid"></div>
+
+    <div class="section-head"><h2>Listeners</h2><span id="listenerCount" class="muted"></span></div>
+    <div id="listeners" class="listeners"></div>
+
+    <section id="hostPanel" class="panel hidden">
+      <h2>Host controls</h2>
+      <div class="row">
+        <span>Hand-raise queue</span>
+      </div>
+      <div id="queue" class="queue"><p class="muted small">No hands raised.</p></div>
+      <div class="row">
+        <label>Floor
+          <select id="floorSelect"><option value="">Auto (first to start talking)</option></select>
+        </label>
+      </div>
+      <div class="row">
+        <label>Turn cap
+          <select id="capSelect">
+            <option value="0">Off</option>
+            <option value="30">30 s</option>
+            <option value="60">1 min</option>
+            <option value="120">2 min</option>
+            <option value="180">3 min</option>
+            <option value="300">5 min</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="hostFloorCtl"> Floor control on for everyone (listeners can still opt out)</label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Your mix</h2>
+      <label class="check"><input type="checkbox" id="floorCtlToggle" checked> Floor control: duck people who talk over the floor holder (−15 dB)</label>
+      <label class="check"><input type="checkbox" id="crowdBoostToggle"> Crowd boost: speakers with more 🔥 get a small volume boost</label>
+      <div class="row">
+        <label class="grow">Master volume <input type="range" id="masterVol" min="0" max="100" value="100"></label>
+      </div>
+      <div class="row">
+        <button id="resetPrefsBtn" class="btn small-btn">Forget saved mutes & volumes</button>
+      </div>
+      <p class="muted small">Your per-speaker volume and mute choices are saved on this device by speaker name, so a muted person stays muted next time, in any room.</p>
+    </section>
+  </main>
+
+  <footer class="bottombar">
+    <button id="handBtn" class="btn">✋ Raise hand</button>
+    <button id="micBtn" class="btn hidden">🎙️ Mute mic</button>
+    <button id="fireBtn" class="btn fire">🔥</button>
+  </footer>
+</section>
+
+<div id="toast" class="toast hidden"></div>
+<div id="floatLayer" class="float-layer"></div>
+
+<script src="vendor/peerjs.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
